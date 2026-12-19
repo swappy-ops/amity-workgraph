@@ -187,28 +187,31 @@ Database-level integrity constraints prevent duplicate applications and enforce 
 
 ## Running Locally
 
+Install once at the repository root (npm workspaces cover both apps):
+
+```bash
+npm install
+```
+
 **Backend**
 
 ```bash
-cd backend
-npm install
-npm run dev        # or: npm start  (http://localhost:3001)
+npm run dev:backend   # http://localhost:3001 (nodemon) — or npm run start -w backend
 ```
 
-Requires Node.js 20+. No experimental flags, no native build steps — `@libsql/client` ships prebuilt binaries. On first run it creates `backend/data/amity.db` and seeds demo data.
+On first run it creates `backend/data/amity.db` and seeds demo data.
+Requires Node.js 20+. No experimental flags, no native build steps — `@libsql/client` ships prebuilt binaries.
 
 **Frontend**
 
 ```bash
-cd frontend
-npm install
-npm run dev        # http://localhost:5173, proxies /api → :3001
+npm run dev:frontend  # http://localhost:5173, proxies /api → :3001
 ```
 
 **Quick test**
 
 ```bash
-node scripts/test-demo.mjs   # exercises the in-browser demo API mirror
+npm run test:demo     # exercises the in-browser demo API mirror
 ```
 
 ---
@@ -229,12 +232,14 @@ https://<your-app>.vercel.app
 Steps:
 
 1. Push this repo to GitHub, then **New Project → Import** on Vercel.
-   `vercel.json` wires up the two services; no root directory or build overrides needed.
+   `vercel.json` defines the two services; make sure the project's **Root Directory
+   setting is empty (repository root)** — a saved subdirectory (e.g. `frontend`)
+   overrides everything and yields a static-only deploy.
 2. *(Optional, recommended)* Create a free [Turso](https://turso.dev) database and set
    the project environment variables `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
    Without them the API runs an **in-memory** SQLite that reseeds on every cold start —
    fine for demos, not for durable data.
-3. Deploy.
+3. Deploy: `vercel build && vercel deploy --prebuilt --prod` (or just push).
 
 ## The Cloud Setup Wizard
 
