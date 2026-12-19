@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import JobCard from '../components/JobCard';
 import FilterBar from '../components/FilterBar';
 import ErrorToast from '../components/ErrorToast';
+import { apiFetch } from '../lib/api';
 
 const DEFAULT_FILTERS = {
   source: { faculty: true, student: true },
@@ -26,11 +27,11 @@ export default function HomeFeed() {
     (async () => {
       setLoading(true);
       try {
-        const res = await fetch('/api/jobs');
-        const data = await res.json();
+        const { ok, data } = await apiFetch('/jobs');
+        if (!ok) throw new Error(data.error || 'Failed to load opportunities.');
         setAllJobs(data.jobs || []);
-      } catch {
-        setToast('Failed to load opportunities.');
+      } catch (err) {
+        setToast(err.message || 'Failed to load opportunities.');
       } finally {
         setLoading(false);
       }

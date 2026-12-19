@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../lib/api';
 
 export default function ApplicationForm({ jobId, onSuccess }) {
   const { user } = useAuth();
@@ -15,19 +16,15 @@ export default function ApplicationForm({ jobId, onSuccess }) {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`/api/jobs/${jobId}/apply`, {
+      const { ok, data } = await apiFetch(`/jobs/${jobId}/apply`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-enrollment-no': user.enrollment_no,
-        },
-        body: JSON.stringify({
+        body: {
           proposal_text: proposal,
           bid_amount: bid ? parseFloat(bid) : undefined,
-        }),
+        },
+        auth: user.enrollment_no,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to apply.');
+      if (!ok) throw new Error(data.error || 'Failed to apply.');
       setDone(true);
       onSuccess?.();
     } catch (err) {

@@ -125,7 +125,7 @@ REST API Gateway
     ↓
 Application Logic
     ↓
-SQLite Database
+libSQL Database (file / in-memory / Turso cloud)
     ↓
 Role-Based Workflow System
 ```
@@ -141,10 +141,10 @@ Role-Based Workflow System
 **Backend**
 - Node.js
 - Express.js
-- SQLite
+- libSQL / SQLite (`@libsql/client`) — file-backed locally, in-memory on serverless cold starts, Turso cloud for persistence
 
 **Authentication**
-- bcrypt
+- bcryptjs
 - Enrollment-based identity verification
 - Session persistence
 
@@ -191,16 +191,67 @@ Database-level integrity constraints prevent duplicate applications and enforce 
 
 ```bash
 cd backend
-node --experimental-sqlite src/index.js
+npm install
+npm run dev        # or: npm start  (http://localhost:3001)
 ```
+
+Requires Node.js 20+. No experimental flags, no native build steps — `@libsql/client` ships prebuilt binaries. On first run it creates `backend/data/amity.db` and seeds demo data.
 
 **Frontend**
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev        # http://localhost:5173, proxies /api → :3001
 ```
+
+**Quick test**
+
+```bash
+node scripts/test-demo.mjs   # exercises the in-browser demo API mirror
+```
+
+---
+
+# Deploying to Vercel
+
+This repo is built for a single-project Vercel deployment using
+[Vercel Services](https://vercel.com/kb/guide/vercel-services) — the Vite SPA
+(`frontend/`) and the Express API (`backend/`) deploy together behind one URL:
+
+```
+https://<your-app>.vercel.app
+ ├─ /api/*   → Express serverless function (backend/src/app.js)
+ ├─ /health  → same function
+ └─ /*       → SPA (client-side routing handled by the framework preset)
+```
+
+Steps:
+
+1. Push this repo to GitHub, then **New Project → Import** on Vercel.
+   `vercel.json` wires up the two services; no root directory or build overrides needed.
+2. *(Optional, recommended)* Create a free [Turso](https://turso.dev) database and set
+   the project environment variables `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+   Without them the API runs an **in-memory** SQLite that reseeds on every cold start —
+   fine for demos, not for durable data.
+3. Deploy.
+
+## The Cloud Setup Wizard
+
+On first visit, the deployed app shows a **cloud setup overlay** — a small wizard so
+anyone can explore the deployment without preconfigured environment variables:
+
+- **Step 1 — Choose mode**
+  - *Explore in demo mode*: the entire app runs on an in-browser mirror of the API
+    (same routes, validation and seed data, persisted only in `localStorage`). Zero backend required.
+  - *Connect a live backend*: go to step 2.
+- **Step 2 — Connection**
+  - *This deployment*: uses the bundled serverless API (same origin).
+  - *Custom API URL*: point the SPA at any Amity WorkGraph backend (e.g. a Render/Railway instance).
+  - A **Test connection** button pings `/api/health` and reports the backend's database mode
+    (`turso` / `in-memory` / `file`) before letting you in.
+- The choice is saved to `localStorage` and can be changed anytime via the
+  **☁ chip** in the navbar. If a live backend goes unreachable mid-session, the wizard reopens automatically.
 
 ---
 
@@ -220,10 +271,10 @@ Rather than functioning as a generic freelance platform, the system focuses on b
 
 # Known Limitations
 
-- No JWT-based authentication layer
+- No JWT-based authentication layer (trust is tied to the enrollment header)
 - No password recovery system
 - No university SSO integration
-- SQLite architecture limits large-scale deployment
+- In-memory serverless mode resets on cold start — attach Turso for persistence
 
 ---
 
@@ -234,7 +285,7 @@ Rather than functioning as a generic freelance platform, the system focuses on b
 - University SSO integration
 - JWT authentication
 - Password recovery flows
-- Migration from SQLite to PostgreSQL for multi-user deployment
+- Postgres/Turso multi-region scaling (libSQL driver already in place)
 
 ## From Opportunity Feed to Talent Graph
 

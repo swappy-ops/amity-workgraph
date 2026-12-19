@@ -1,11 +1,11 @@
-const bcrypt = require('bcrypt');
-const db = require('../config/db');
+const bcrypt = require('bcryptjs');
+const { getDb } = require('../config/db');
 
 const SALT_ROUNDS = 10;
 
 // ─── Enrollment Validation ────────────────────────────────────────────────────
 const UX_2023 = /^A021142924\d{3}$/;   // UX batch: A021142924 + 3 digits
-const GENERIC  = /^A0\d{10,11}$/;       // Generic Amity: A0 + 10–11 digits
+const GENERIC  = /^A0\d{10,11}$/;      // Generic Amity: A0 + 10–11 digits
 
 function validateEnrollment(enrollment_no, role) {
   if (role === 'faculty') return true;
@@ -22,6 +22,7 @@ function validateEnrollment(enrollment_no, role) {
 //
 const login = async (req, res) => {
   try {
+    const db = await getDb();
     const { enrollment_no, name, password, role } = req.body;
 
     // ── Basic presence checks ──────────────────────────────────────────────────
@@ -48,37 +49,36 @@ const login = async (req, res) => {
     }
 
     // ── Look up user ───────────────────────────────────────────────────────────
-    let user = db.prepare('SELECT * FROM users WHERE enrollment_no = ?').get(trimmedNo);
+    let user = await db.get('SELECT * FROM users WHERE enrollment_no = ?', [trimmedNo]);
 
     // ── REGISTER: new user ─────────────────────────────────────────────────────
     if (!user) {
       if (!trimmedName) {
         return res.status(400).json({ error: 'name is required for first-time registration.' });
       }
-      const hash = await bcrypt.hash(password, SALT_ROUNDS);
-      const result = db
-        .prepare('INSERT INTO users (name, enrollment_no, role, password_hash) VALUES (?, ?, ?, ?)')
-        .run(trimmedName, trimmedNo, trimmedRole, hash);
-      user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
+      const hash = bcrypt.hashSync(password, SALT_ROUNDS);
+      const result = await db.run(
+        'INSERT INTO users (name, enrollment_no, role, password_hash) VALUES (?, ?, ?, ?)',
+        [trimmedName, trimmedNo, trimmedRole, hash]
+      );
+      user = await db.get('SELECT * FROM users WHERE id = ?', [result.lastInsertRowid]);
 
-      // Strip hash before returning
       const { password_hash, ...safeUser } = user;
       return res.status(201).json({ user: safeUser, message: 'Account created successfully.' });
     }
 
     // ── FIRST LOGIN for seeded user (no password set yet) ─────────────────────
     if (!user.password_hash) {
-      const hash = await bcrypt.hash(password, SALT_ROUNDS);
-      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
-      user = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
+      const hash = bcrypt.hashSync(password, SALT_ROUNDS);
+      await db.run('UPDATE users SET password_hash = ? WHERE id = ?', [hash, user.id]);
+      user = await db.get('SELECT * FROM users WHERE id = ?', [user.id]);
 
       const { password_hash, ...safeUser } = user;
       return res.json({ user: safeUser, message: 'Password set. Welcome!' });
     }
 
     // ── LOGIN: verify password ─────────────────────────────────────────────────
-    const match = await bcrypt.compare(password, user.password_hash);
-    if (!match) {
+    if (!bcrypt.compareSync(password, user.password_hash)) {
       return res.status(401).json({ error: 'Invalid password.' });
     }
 

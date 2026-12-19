@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useCloud } from '../context/CloudContext';
+import { apiFetch } from '../lib/api';
 import ErrorToast from '../components/ErrorToast';
 
 const UX_2023 = /^A021142924\d{3}$/;
@@ -17,6 +19,7 @@ function facultyEnroll(name) {
 
 export default function Login() {
   const { login } = useAuth();
+  const { config } = useCloud();
   const navigate = useNavigate();
 
   const [role, setRole]           = useState('student');
@@ -48,23 +51,21 @@ export default function Login() {
     }
 
     const enrollToSend = role === 'faculty'
-      ? facultyEnroll(name)
+      ? (enrollNo.trim().toUpperCase() || facultyEnroll(name))
       : enrollNo.trim().toUpperCase();
 
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/login', {
+      const { ok, data } = await apiFetch('/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: {
           enrollment_no: enrollToSend,
           name: name.trim(),
           password,
           role,
-        }),
+        },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Login failed.');
+      if (!ok) throw new Error(data.error || 'Login failed.');
 
       if (data.message) {
         setToast({ msg: data.message, type: 'success' });
@@ -85,10 +86,18 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-header">
-          <div className="login-logo">N</div>
-          <h1>Nexus</h1>
+          <div className="login-logo">W</div>
+          <h1>Amity WorkGraph</h1>
           <p>Amity · Campus Freelance &amp; Opportunity Platform</p>
         </div>
+
+        {config?.mode === 'demo' && (
+          <div className="demo-banner">
+            🧪 <strong>Demo mode</strong> — try any seeded account, e.g. faculty
+            <em> Priya Menon (A021142924001)</em> or student <em>Rohan Kapoor (A021142924042)</em>.
+            The first login sets your password. Data stays in this browser.
+          </div>
+        )}
 
         <hr className="login-divider" />
 
@@ -127,8 +136,24 @@ export default function Login() {
             />
           </div>
 
-          {/* Enrollment — students only */}
-          {role === 'student' && (
+          {/* Enrollment — required for students, optional for faculty */}
+          {role === 'faculty' ? (
+            <div className="form-group">
+              <label htmlFor="login-enroll-fac">Enrollment / Staff ID (optional)</label>
+              <input
+                id="login-enroll-fac"
+                type="text"
+                placeholder="e.g. A021142924001 — leave blank for a generated ID"
+                autoComplete="off"
+                value={enrollNo}
+                onChange={(e) => setEnrollNo(e.target.value)}
+                style={{ textTransform: 'uppercase' }}
+              />
+              <div className="form-hint">
+                Enter your seeded ID to access existing faculty postings.
+              </div>
+            </div>
+          ) : (
             <div className="form-group" id="enroll-group">
               <label htmlFor="login-enroll">Enrollment Number</label>
               <input

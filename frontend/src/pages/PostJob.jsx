@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ErrorToast from '../components/ErrorToast';
+import { apiFetch } from '../lib/api';
 
 export default function PostJob() {
   const { user } = useAuth();
@@ -30,13 +31,9 @@ export default function PostJob() {
 
     setLoading(true);
     try {
-      const res = await fetch('/api/jobs', {
+      const { ok, data } = await apiFetch('/jobs', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-enrollment-no': user.enrollment_no,
-        },
-        body: JSON.stringify({
+        body: {
           title: form.title.trim(),
           description: form.description.trim(),
           department: form.department.trim() || undefined,
@@ -44,10 +41,10 @@ export default function PostJob() {
           compensation_type: form.compensation_type,
           compensation_amount: form.compensation_amount ? parseFloat(form.compensation_amount) : undefined,
           timeline: form.compensation_type === 'unpaid' ? form.timeline.trim() : undefined,
-        }),
+        },
+        auth: user.enrollment_no,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to post.');
+      if (!ok) throw new Error(data.error || 'Failed to post.');
       setToast({ msg: 'Opportunity posted!', type: 'success' });
       setTimeout(() => navigate('/'), 800);
     } catch (err) {

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ErrorToast from '../components/ErrorToast';
+import { apiFetch } from '../lib/api';
 
 function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -35,16 +36,16 @@ export default function Dashboard() {
     (async () => {
       setLoading(true);
       try {
-        const [feedRes, appsRes] = await Promise.all([
-          fetch('/api/jobs', { headers: { 'x-enrollment-no': user.enrollment_no } }),
-          fetch('/api/applications/mine', { headers: { 'x-enrollment-no': user.enrollment_no } }),
+        const [feed, apps] = await Promise.all([
+          apiFetch('/jobs', { auth: user.enrollment_no }),
+          apiFetch('/applications/mine', { auth: user.enrollment_no }),
         ]);
-        const feedData = await feedRes.json();
-        const appsData = await appsRes.json();
-        setMyPosts((feedData.jobs || []).filter((j) => j.created_by === user.id));
-        setMyApps(appsData.applications || []);
-      } catch {
-        setToast('Failed to load dashboard.');
+        if (!feed.ok) throw new Error(feed.data.error || 'Failed to load jobs.');
+        if (!apps.ok) throw new Error(apps.data.error || 'Failed to load applications.');
+        setMyPosts((feed.data.jobs || []).filter((j) => j.created_by === user.id));
+        setMyApps(apps.data.applications || []);
+      } catch (err) {
+        setToast(err.message || 'Failed to load dashboard.');
       } finally {
         setLoading(false);
       }

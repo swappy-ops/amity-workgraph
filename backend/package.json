@@ -1,14 +1,20 @@
 {
-  "name": "amity-work-graph-backend",
-  "version": "1.0.0",
+  "name": "amity-workgraph-backend",
+  "version": "1.1.0",
+  "description": "Amity WorkGraph REST API — serverless-safe (libSQL/Turso or file SQLite)",
   "type": "commonjs",
   "main": "src/index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "start": "node --experimental-sqlite src/index.js",
-    "dev": "nodemon --exec \"node --experimental-sqlite\" src/index.js"
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "check": "node -e \"require('./src/app'); console.log('app loads OK')\""
   },
   "dependencies": {
-    "bcrypt": "^6.0.0",
+    "@libsql/client": "^0.17.0",
+    "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.18.3"

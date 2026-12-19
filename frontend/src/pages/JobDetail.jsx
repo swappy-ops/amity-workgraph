@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ApplicationForm from '../components/ApplicationForm';
 import ErrorToast from '../components/ErrorToast';
+import { apiFetch } from '../lib/api';
 
 function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -24,15 +25,13 @@ export default function JobDetail() {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState({ msg: '', type: 'success' });
   const [updatingId, setUpdatingId] = useState(null);
+  const [justApplied, setJustApplied] = useState(false);
 
   const fetchJob = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/jobs/${id}`, {
-        headers: { 'x-enrollment-no': user.enrollment_no },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      const { ok, data } = await apiFetch(`/jobs/${id}`, { auth: user.enrollment_no });
+      if (!ok) throw new Error(data.error || 'Failed to load job.');
       setJob(data.job);
       setApplicants(data.applicants || []);
     } catch (err) {
@@ -42,21 +41,18 @@ export default function JobDetail() {
     }
   };
 
-  useEffect(() => { fetchJob(); }, [id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { setJustApplied(false); fetchJob(); }, [id]);
 
   const updateStatus = async (appId, status) => {
     setUpdatingId(appId);
     try {
-      const res = await fetch(`/api/applications/${appId}`, {
+      const { ok, data } = await apiFetch(`/applications/${appId}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-enrollment-no': user.enrollment_no,
-        },
-        body: JSON.stringify({ status }),
+        body: { status },
+        auth: user.enrollment_no,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!ok) throw new Error(data.error || 'Failed to update application.');
       setApplicants((prev) =>
         prev.map((a) => (a.id === appId ? { ...a, status: data.application.status } : a))
       );
@@ -185,14 +181,14 @@ export default function JobDetail() {
               ))
             )}
           </>
-        ) : alreadyApplied ? (
+        ) : (alreadyApplied || justApplied) ? (
           <p style={{ color: 'var(--muted)', fontSize: 14, padding: '8px 0' }}>
-            ✓ You've already applied to this opportunity.
+            {justApplied ? '✓ Application submitted successfully!' : "✓ You've already applied to this opportunity."}
           </p>
         ) : (
           <>
             <h2>Apply for this Opportunity</h2>
-            <ApplicationForm jobId={id} onSuccess={fetchJob} />
+            <ApplicationForm jobId={id} onSuccess={() => setJustApplied(true)} />
           </>
         )}
       </div>
