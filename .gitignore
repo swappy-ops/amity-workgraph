@@ -8,3 +8,5 @@ backend/data/
 frontend/dist/
 
 dist/
+.vercel
+.env*
