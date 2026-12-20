@@ -60,103 +60,111 @@ export default function PostJob() {
   return (
     <div className="container-narrow page-animate">
       <div className="page-header">
-        <h1>Post an Opportunity</h1>
-        <p>All departments welcome — design, engineering, AI/ML, marketing, and more.</p>
+        <h1>Post an opportunity</h1>
+        <p>Open to every department: design, engineering, AI/ML, marketing, law and more.</p>
       </div>
 
       <div className="form-card">
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="pj-title">Title *</label>
-            <input
-              id="pj-title"
-              type="text"
-              placeholder="e.g. Research Assistant – NLP Project"
-              value={form.title}
-              onChange={(e) => set('title', e.target.value)}
-            />
-          </div>
+          <div className="form-section">
+            <h2 className="form-section-title">The role</h2>
 
-          <div className="form-group">
-            <label htmlFor="pj-desc">Description *</label>
-            <textarea
-              id="pj-desc"
-              rows={5}
-              placeholder="What does this involve? What skills are needed? What will the collaborator gain?"
-              value={form.description}
-              onChange={(e) => set('description', e.target.value)}
-            />
-          </div>
-
-          <div className="form-row">
             <div className="form-group">
-              <label htmlFor="pj-dept">Department</label>
+              <label htmlFor="pj-title">Title *</label>
               <input
-                id="pj-dept"
+                id="pj-title"
                 type="text"
-                placeholder="e.g. AI/ML, Design, Marketing…"
-                value={form.department}
-                onChange={(e) => set('department', e.target.value)}
+                placeholder="e.g. Research Assistant, NLP Project"
+                value={form.title}
+                onChange={(e) => set('title', e.target.value)}
               />
             </div>
+
             <div className="form-group">
-              <label htmlFor="pj-type">Type *</label>
-              <select id="pj-type" value={form.type} onChange={(e) => set('type', e.target.value)}>
+              <label htmlFor="pj-desc">Description *</label>
+              <textarea
+                id="pj-desc"
+                rows={5}
+                placeholder="What does this involve? What skills are needed? What will the collaborator gain?"
+                value={form.description}
+                onChange={(e) => set('description', e.target.value)}
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="pj-dept">Department</label>
+                <input
+                  id="pj-dept"
+                  type="text"
+                  placeholder="e.g. AI/ML, Design, Marketing"
+                  value={form.department}
+                  onChange={(e) => set('department', e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="pj-type">Type *</label>
+                <select id="pj-type" value={form.type} onChange={(e) => set('type', e.target.value)}>
+                  <option value="">Select…</option>
+                  <option value="internship">Internship</option>
+                  <option value="freelance">Freelance</option>
+                  <option value="part-time">Part-time</option>
+                  <option value="project">Project</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="form-section">
+            <h2 className="form-section-title">Compensation</h2>
+
+            <div className="form-group">
+              <label htmlFor="pj-comp">How is it paid? *</label>
+              <select
+                id="pj-comp"
+                value={form.compensation_type}
+                onChange={(e) => set('compensation_type', e.target.value)}
+              >
                 <option value="">Select…</option>
-                <option value="internship">Internship</option>
-                <option value="freelance">Freelance</option>
-                <option value="part-time">Part-time</option>
-                <option value="project">Project</option>
+                <option value="paid">Paid (cash)</option>
+                <option value="stipend">Stipend</option>
+                <option value="unpaid">Unpaid, portfolio or certificate</option>
               </select>
             </div>
+
+            {showAmount && (
+              <div className="form-group" id="pj-amount-group">
+                <label htmlFor="pj-amount">Amount (₹)</label>
+                <input
+                  id="pj-amount"
+                  type="number"
+                  min="0"
+                  placeholder="e.g. 5000"
+                  value={form.compensation_amount}
+                  onChange={(e) => set('compensation_amount', e.target.value)}
+                />
+              </div>
+            )}
+
+            {showTimeline && (
+              <div className="form-group" id="pj-timeline-group">
+                <label htmlFor="pj-timeline">What will the collaborator receive? *</label>
+                <input
+                  id="pj-timeline"
+                  type="text"
+                  placeholder="e.g. 6 weeks, certificate and recommendation letter"
+                  value={form.timeline}
+                  onChange={(e) => set('timeline', e.target.value)}
+                />
+                <div className="form-hint">Required for unpaid opportunities. Be specific and honest.</div>
+              </div>
+            )}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="pj-comp">Compensation *</label>
-            <select
-              id="pj-comp"
-              value={form.compensation_type}
-              onChange={(e) => set('compensation_type', e.target.value)}
-            >
-              <option value="">Select…</option>
-              <option value="paid">Paid (Cash)</option>
-              <option value="stipend">Stipend</option>
-              <option value="unpaid">Unpaid / Portfolio / Certificate</option>
-            </select>
-          </div>
-
-          {showAmount && (
-            <div className="form-group" id="pj-amount-group">
-              <label htmlFor="pj-amount">Amount (₹)</label>
-              <input
-                id="pj-amount"
-                type="number"
-                min="0"
-                placeholder="e.g. 5000"
-                value={form.compensation_amount}
-                onChange={(e) => set('compensation_amount', e.target.value)}
-              />
-            </div>
-          )}
-
-          {showTimeline && (
-            <div className="form-group" id="pj-timeline-group">
-              <label htmlFor="pj-timeline">What will the collaborator receive? *</label>
-              <input
-                id="pj-timeline"
-                type="text"
-                placeholder="e.g. 6 weeks, certificate + recommendation letter"
-                value={form.timeline}
-                onChange={(e) => set('timeline', e.target.value)}
-              />
-              <div className="form-hint">Required for unpaid opportunities — be specific and honest.</div>
-            </div>
-          )}
-
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 8 }}>
+          <div className="form-actions">
             <button type="button" className="btn-view" onClick={() => navigate('/')}>Cancel</button>
             <button type="submit" className="btn-submit" id="post-job-submit" disabled={loading}>
-              {loading ? 'Posting…' : 'Post Opportunity'}
+              {loading ? 'Posting…' : 'Post opportunity'}
             </button>
           </div>
         </form>

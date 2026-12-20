@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ApplicationForm from '../components/ApplicationForm';
 import ErrorToast from '../components/ErrorToast';
+import { IconArrowLeft } from '../components/Icons';
 import { apiFetch } from '../lib/api';
 
 function timeAgo(iso) {
@@ -72,65 +73,80 @@ export default function JobDetail() {
 
   const compBadge = () => {
     if (job.compensation_type === 'paid')
-      return <span className="badge badge-paid">₹ Paid</span>;
+      return <span className="badge badge-paid">Paid</span>;
     if (job.compensation_type === 'stipend')
-      return <span className="badge badge-stipend">₹ Stipend</span>;
+      return <span className="badge badge-stipend">Stipend</span>;
     return <span className="badge badge-unpaid">Unpaid</span>;
   };
 
   return (
-    <div className="container-narrow page-animate">
-      <button className="back-btn" onClick={() => navigate(-1)}>← Back to Opportunities</button>
+    <div className="container page-animate">
+      <button className="back-btn" onClick={() => navigate(-1)}>
+        <IconArrowLeft width={15} height={15} /> Back to opportunities
+      </button>
 
-      {/* Detail Card */}
-      <div className="detail-card">
-        <div className="detail-meta">
-          {job.poster_role === 'faculty'
-            ? <span className="badge badge-faculty">Faculty</span>
-            : <span className="badge badge-student">Student</span>}
-          <span className="badge badge-type">{job.type}</span>
-          {compBadge()}
-          {job.department && <span className="badge badge-dept">{job.department}</span>}
-        </div>
+      <div className="detail-layout">
+        {/* Main article */}
+        <article className="detail-main">
+          <div className="detail-meta">
+            {job.poster_role === 'faculty'
+              ? <span className="badge badge-faculty">Faculty</span>
+              : <span className="badge badge-student">Student</span>}
+            <span className="badge badge-type">{job.type}</span>
+            {compBadge()}
+            {job.department && <span className="badge badge-dept">{job.department}</span>}
+          </div>
 
-        <h1>{job.title}</h1>
-        <div className="detail-desc">{job.description}</div>
+          <h1>{job.title}</h1>
 
-        {/* Amount block for paid/stipend */}
-        {job.compensation_type !== 'unpaid' && job.compensation_amount && (
-          <div className="detail-amount-block">
-            <div className="detail-amount-num">
-              ₹{job.compensation_amount.toLocaleString('en-IN')}
+          <div className="detail-poster">
+            <div className="poster-avatar">{job.poster_name.charAt(0)}</div>
+            <div className="poster-info">
+              <strong>{job.poster_name}</strong>
+              <span>{job.poster_role} · posted {timeAgo(job.created_at)}</span>
             </div>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--navy)' }}>
-                {job.compensation_type === 'paid' ? 'Fixed Pay' : 'Stipend'}
+          </div>
+
+          <div className="detail-desc">{job.description}</div>
+
+          {job.compensation_type === 'unpaid' && job.timeline && (
+            <div className="detail-timeline">
+              <strong>What you'll receive</strong>
+              {job.timeline}
+            </div>
+          )}
+        </article>
+
+        {/* Compensation and facts */}
+        <aside className="detail-aside">
+          <div className="aside-card">
+            <div className="aside-label">Compensation</div>
+            {job.compensation_type !== 'unpaid' && job.compensation_amount ? (
+              <div className="detail-amount-block">
+                <div className="detail-amount-num">
+                  ₹{job.compensation_amount.toLocaleString('en-IN')}
+                </div>
+                <div className="detail-amount-label">
+                  {job.compensation_type === 'paid' ? 'Fixed pay' : 'Stipend'} for this role
+                </div>
               </div>
-              <div className="detail-amount-label">Total compensation for this role</div>
-            </div>
-          </div>
-        )}
+            ) : (
+              <div className="aside-unpaid">
+                Unpaid role. The description lists what you receive instead.
+              </div>
+            )}
 
-        {/* Timeline for unpaid */}
-        {job.compensation_type === 'unpaid' && job.timeline && (
-          <div className="detail-timeline">
-            <strong>What you'll receive:</strong>
-            {job.timeline}
+            <dl className="aside-facts">
+              <div><dt>Type</dt><dd>{job.type}</dd></div>
+              <div><dt>Department</dt><dd>{job.department || 'General'}</dd></div>
+              <div><dt>Posted by</dt><dd>{job.poster_name}</dd></div>
+            </dl>
           </div>
-        )}
-
-        {/* Poster info */}
-        <div className="detail-poster">
-          <div className="poster-avatar">{job.poster_name.charAt(0)}</div>
-          <div className="poster-info">
-            <strong>{job.poster_name}</strong>
-            {job.poster_role} · posted {timeAgo(job.created_at)}
-          </div>
-        </div>
+        </aside>
       </div>
 
-      {/* Apply / Applicants Section */}
-      <div className="apply-section">
+      {/* Apply / Applicants section */}
+      <section className="apply-section">
         {isPoster ? (
           <>
             <h2>Applicants ({applicants.length})</h2>
@@ -187,11 +203,11 @@ export default function JobDetail() {
           </p>
         ) : (
           <>
-            <h2>Apply for this Opportunity</h2>
+            <h2>Apply for this opportunity</h2>
             <ApplicationForm jobId={id} onSuccess={() => setJustApplied(true)} />
           </>
         )}
-      </div>
+      </section>
 
       <ErrorToast message={toast.msg} type={toast.type} onDismiss={() => setToast({ msg: '', type: 'success' })} />
     </div>

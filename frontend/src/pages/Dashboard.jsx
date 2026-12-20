@@ -56,7 +56,7 @@ export default function Dashboard() {
     <div className="container page-animate">
       <div className="page-header">
         <h1>Welcome back, {user.name.split(' ')[0]}</h1>
-        <p>Enrollment: {user.enrollment_no} · {user.role}</p>
+        <p>Signed in as {user.enrollment_no} · {user.role}</p>
       </div>
 
       <div className="tabs">

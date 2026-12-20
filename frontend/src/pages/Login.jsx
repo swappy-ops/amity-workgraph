@@ -4,6 +4,9 @@ import { useAuth } from '../context/AuthContext';
 import { useCloud } from '../context/CloudContext';
 import { apiFetch } from '../lib/api';
 import ErrorToast from '../components/ErrorToast';
+import {
+  GraphMark, IconEye, IconEyeOff, IconFlask, IconCheck, IconArrowRight,
+} from '../components/Icons';
 
 const UX_2023 = /^A021142924\d{3}$/;
 const GENERIC  = /^A0\d{10,11}$/;
@@ -12,7 +15,7 @@ function isValidEnroll(e) {
   return UX_2023.test(e) || GENERIC.test(e);
 }
 
-// Faculty enrollment: deterministic from name — same name = same ID
+// Faculty enrollment: deterministic from name, same name = same ID
 function facultyEnroll(name) {
   return 'FAC_' + name.trim().toLowerCase().replace(/\s+/g, '_');
 }
@@ -84,145 +87,170 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-logo">W</div>
-          <h1>Amity WorkGraph</h1>
-          <p>Amity · Campus Freelance &amp; Opportunity Platform</p>
-        </div>
-
-        {config?.mode === 'demo' && (
-          <div className="demo-banner">
-            🧪 <strong>Demo mode</strong> — try any seeded account, e.g. faculty
-            <em> Priya Menon (A021142924001)</em> or student <em>Rohan Kapoor (A021142924042)</em>.
-            The first login sets your password. Data stays in this browser.
-          </div>
-        )}
-
-        <hr className="login-divider" />
-
-        {/* Role toggle */}
-        <div className="role-toggle">
-          <button
-            id="role-student"
-            className={`role-btn ${role === 'student' ? 'active' : ''}`}
-            type="button"
-            onClick={() => setRole('student')}
-          >
-            Student
-          </button>
-          <button
-            id="role-faculty"
-            className={`role-btn ${role === 'faculty' ? 'active' : ''}`}
-            type="button"
-            onClick={() => setRole('faculty')}
-          >
-            Faculty
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          {/* Name — always required */}
-          <div className="form-group">
-            <label htmlFor="login-name">Full Name</label>
-            <input
-              id="login-name"
-              type="text"
-              placeholder="e.g. Rohan Kapoor"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoFocus
-            />
+      <div className="login-shell">
+        <aside className="login-brand">
+          <div className="login-brand-top">
+            <GraphMark size={38} />
+            <div>
+              <div className="brand-name">Amity WorkGraph</div>
+              <div className="brand-sub">Campus opportunity network</div>
+            </div>
           </div>
 
-          {/* Enrollment — required for students, optional for faculty */}
-          {role === 'faculty' ? (
-            <div className="form-group">
-              <label htmlFor="login-enroll-fac">Enrollment / Staff ID (optional)</label>
-              <input
-                id="login-enroll-fac"
-                type="text"
-                placeholder="e.g. A021142924001 — leave blank for a generated ID"
-                autoComplete="off"
-                value={enrollNo}
-                onChange={(e) => setEnrollNo(e.target.value)}
-                style={{ textTransform: 'uppercase' }}
-              />
-              <div className="form-hint">
-                Enter your seeded ID to access existing faculty postings.
+          <div className="login-brand-copy">
+            <h1>Work, research and projects from across campus.</h1>
+            <p>
+              Amity WorkGraph connects students and faculty for freelance work,
+              research roles and collaborative projects, all tied to verified Amity IDs.
+            </p>
+          </div>
+
+          <ul className="login-points">
+            <li><IconCheck width={16} height={16} /> Faculty and students post opportunities</li>
+            <li><IconCheck width={16} height={16} /> Apply with a proposal and a bid</li>
+            <li><IconCheck width={16} height={16} /> Track every application in one place</li>
+          </ul>
+
+          <div className="login-brand-foot">Made by Swapnil Karki</div>
+        </aside>
+
+        <main className="login-panel">
+          <div className="login-form">
+            <h2>Sign in</h2>
+            <p className="login-sub">
+              Use your Amity enrollment number. First time here? Your password is set on first sign in.
+            </p>
+
+            {config?.mode === 'demo' && (
+              <div className="demo-banner">
+                <IconFlask width={15} height={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                <strong>Demo mode.</strong> Try a seeded account: faculty
+                <em> Priya Menon (A021142924001)</em> or student <em>Rohan Kapoor (A021142924042)</em>.
+                The first login sets your password. Data stays in this browser.
               </div>
-            </div>
-          ) : (
-            <div className="form-group" id="enroll-group">
-              <label htmlFor="login-enroll">Enrollment Number</label>
-              <input
-                id="login-enroll"
-                type="text"
-                placeholder="A021142924XXX"
-                autoComplete="off"
-                value={enrollNo}
-                onChange={(e) => handleEnrollInput(e.target.value)}
-                style={{ textTransform: 'uppercase' }}
-              />
-              <div className="form-hint">UX batch: A021142924XXX · Other: A0 + 10–11 digits</div>
-              {enrollError && (
-                <div className="form-error" id="enroll-error">
-                  That doesn't look like a valid Amity enrollment number.
-                </div>
-              )}
-            </div>
-          )}
+            )}
 
-          {/* Password */}
-          <div className="form-group">
-            <label htmlFor="login-password">Password</label>
-            <div style={{ position: 'relative' }}>
-              <input
-                id="login-password"
-                type={showPw ? 'text' : 'password'}
-                placeholder="Min. 6 characters"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={{ paddingRight: 44 }}
-              />
+            {/* Role toggle */}
+            <div className="role-toggle" role="group" aria-label="Account type">
               <button
+                id="role-student"
+                className={`role-btn ${role === 'student' ? 'active' : ''}`}
                 type="button"
-                onClick={() => setShowPw((v) => !v)}
-                style={{
-                  position: 'absolute', right: 12, top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none', border: 'none',
-                  color: 'var(--muted)', cursor: 'pointer',
-                  fontSize: 13, padding: 0,
-                }}
-                aria-label={showPw ? 'Hide password' : 'Show password'}
+                aria-pressed={role === 'student'}
+                onClick={() => setRole('student')}
               >
-                {showPw ? '🙈' : '👁️'}
+                Student
+              </button>
+              <button
+                id="role-faculty"
+                className={`role-btn ${role === 'faculty' ? 'active' : ''}`}
+                type="button"
+                aria-pressed={role === 'faculty'}
+                onClick={() => setRole('faculty')}
+              >
+                Faculty
               </button>
             </div>
-            <div className="form-hint">
-              First time? Set your password. Returning? Enter your password.
+
+            <form onSubmit={handleSubmit}>
+              {/* Name, always required */}
+              <div className="form-group">
+                <label htmlFor="login-name">Full name</label>
+                <input
+                  id="login-name"
+                  type="text"
+                  placeholder="e.g. Rohan Kapoor"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoFocus
+                />
+              </div>
+
+              {/* Enrollment: required for students, optional for faculty */}
+              {role === 'faculty' ? (
+                <div className="form-group">
+                  <label htmlFor="login-enroll-fac">Enrollment or staff ID (optional)</label>
+                  <input
+                    id="login-enroll-fac"
+                    type="text"
+                    placeholder="e.g. A021142924001, or leave blank for a generated ID"
+                    autoComplete="off"
+                    value={enrollNo}
+                    onChange={(e) => setEnrollNo(e.target.value)}
+                    style={{ textTransform: 'uppercase' }}
+                  />
+                  <div className="form-hint">
+                    Enter your seeded ID to access existing faculty postings.
+                  </div>
+                </div>
+              ) : (
+                <div className="form-group" id="enroll-group">
+                  <label htmlFor="login-enroll">Enrollment number</label>
+                  <input
+                    id="login-enroll"
+                    type="text"
+                    placeholder="A021142924XXX"
+                    autoComplete="off"
+                    value={enrollNo}
+                    onChange={(e) => handleEnrollInput(e.target.value)}
+                    style={{ textTransform: 'uppercase' }}
+                  />
+                  <div className="form-hint">UX batch: A021142924XXX · Other: A0 + 10–11 digits</div>
+                  {enrollError && (
+                    <div className="form-error" id="enroll-error">
+                      That doesn't look like a valid Amity enrollment number.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Password */}
+              <div className="form-group">
+                <label htmlFor="login-password">Password</label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    id="login-password"
+                    type={showPw ? 'text' : 'password'}
+                    placeholder="Min. 6 characters"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={{ paddingRight: 44 }}
+                  />
+                  <button
+                    type="button"
+                    className="pw-toggle"
+                    onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? 'Hide password' : 'Show password'}
+                  >
+                    {showPw ? <IconEyeOff width={17} height={17} /> : <IconEye width={17} height={17} />}
+                  </button>
+                </div>
+                <div className="form-hint">
+                  First time? Set your password. Returning? Enter your password.
+                </div>
+              </div>
+
+              <button
+                id="login-submit"
+                className="btn-primary gold"
+                type="submit"
+                disabled={loading}
+              >
+                {loading ? 'Please wait…' : (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    Enter platform <IconArrowRight width={16} height={16} />
+                  </span>
+                )}
+              </button>
+            </form>
+
+            <div className="login-footer">
+              Restricted to Amity members
             </div>
           </div>
-
-          <button
-            id="login-submit"
-            className="btn-primary gold"
-            type="submit"
-            disabled={loading}
-          >
-            {loading ? 'Please wait…' : 'Enter Platform →'}
-          </button>
-        </form>
-
-        <div className="login-footer">
-          Restricted to Amity members<br />
-          <span style={{ marginTop: 6, display: 'inline-block', opacity: 0.7 }}>
-            Made by Swapnil Karki
-          </span>
-        </div>
+        </main>
       </div>
 
       <ErrorToast

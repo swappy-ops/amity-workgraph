@@ -11,9 +11,9 @@ const DEFAULT_FILTERS = {
 };
 
 const SORT_OPTIONS = [
-  { value: 'default', label: 'Best Match' },
-  { value: 'newest',  label: 'Newest' },
-  { value: 'amount',  label: 'Amount ↓' },
+  { value: 'default', label: 'Best match' },
+  { value: 'newest',  label: 'Newest first' },
+  { value: 'amount',  label: 'Highest pay' },
 ];
 
 export default function HomeFeed() {
@@ -45,7 +45,7 @@ export default function HomeFeed() {
   const handleClear = () => setFilters(DEFAULT_FILTERS);
 
   const visibleJobs = useCallback(() => {
-    let list = allJobs.filter((j) => {
+    const list = allJobs.filter((j) => {
       const sourceOk = (j.poster_role === 'faculty' && filters.source.faculty)
                     || (j.poster_role === 'student' && filters.source.student);
       const typeOk   = filters.type[j.type];
@@ -53,62 +53,85 @@ export default function HomeFeed() {
       return sourceOk && typeOk && compOk;
     });
 
-    if (sort === 'newest') {
-      list = [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    } else if (sort === 'amount') {
-      list = [...list].sort((a, b) => (b.compensation_amount || 0) - (a.compensation_amount || 0));
-    } else {
-      list = [...list].sort((a, b) => {
-        if (a.poster_role === 'faculty' && b.poster_role !== 'faculty') return -1;
-        if (b.poster_role === 'faculty' && a.poster_role !== 'faculty') return 1;
-        if (a.compensation_type === 'unpaid' && b.compensation_type !== 'unpaid') return 1;
-        if (b.compensation_type === 'unpaid' && a.compensation_type !== 'unpaid') return -1;
-        return new Date(b.created_at) - new Date(a.created_at);
-      });
+    const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
+    if (sort === 'newest') return [...list].sort(byNewest);
+    if (sort === 'amount') {
+      return [...list].sort((a, b) => (b.compensation_amount || 0) - (a.compensation_amount || 0));
     }
-    return list;
+    return [...list].sort((a, b) => {
+      if (a.compensation_type === 'unpaid' && b.compensation_type !== 'unpaid') return 1;
+      if (b.compensation_type === 'unpaid' && a.compensation_type !== 'unpaid') return -1;
+      return byNewest(a, b);
+    });
   }, [allJobs, filters, sort]);
 
   const jobs = visibleJobs();
 
+  const sections = [
+    {
+      key: 'faculty',
+      title: 'Faculty postings',
+      note: 'Research, projects and roles from faculty',
+      jobs: jobs.filter((j) => j.poster_role === 'faculty'),
+    },
+    {
+      key: 'student',
+      title: 'Student postings',
+      note: 'Peer work posted by students',
+      jobs: jobs.filter((j) => j.poster_role === 'student'),
+    },
+  ].filter((s) => s.jobs.length > 0);
+
   return (
     <div className="container page-animate">
-      <div className="feed-layout">
-        <FilterBar filters={filters} onChange={handleFilterChange} onClear={handleClear} />
-
+      <header className="catalog-head">
         <div>
-          <div className="jobs-header">
-            <h2>
-              Latest Opportunities{' '}
-              <span className="jobs-header-count">({jobs.length})</span>
-            </h2>
-            <div className="sort-select">
-              Sort by:
-              <select
-                id="sort-select"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {loading ? (
-            <div className="spinner-wrap"><div className="spinner" /></div>
-          ) : jobs.length === 0 ? (
-            <div className="empty-state">
-              <p>No opportunities match the selected filters.</p>
-            </div>
-          ) : (
-            <div className="job-list">
-              {jobs.map((job) => <JobCard key={job.id} job={job} />)}
-            </div>
-          )}
+          <h1 className="catalog-title">Open opportunities</h1>
+          <p className="catalog-sub">
+            <strong>{jobs.length}</strong> open {jobs.length === 1 ? 'opportunity' : 'opportunities'} posted
+            by faculty and students across Amity.
+          </p>
         </div>
-      </div>
+        <div className="sort-select">
+          Sort by
+          <select
+            id="sort-select"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort opportunities"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+        </div>
+      </header>
+
+      <FilterBar filters={filters} onChange={handleFilterChange} onClear={handleClear} />
+
+      {loading ? (
+        <div className="spinner-wrap"><div className="spinner" /></div>
+      ) : jobs.length === 0 ? (
+        <div className="empty-state">
+          <p>No opportunities match the selected filters.</p>
+          <button className="empty-state-link" onClick={handleClear}>Clear filters</button>
+        </div>
+      ) : (
+        <div className="catalog">
+          {sections.map((section) => (
+            <section className="catalog-section" key={section.key} aria-label={section.title}>
+              <div className="catalog-section-head">
+                <h2>{section.title}</h2>
+                <span className="catalog-section-count">{section.jobs.length}</span>
+                <span className="catalog-section-note">{section.note}</span>
+              </div>
+              <div className="catalog-list">
+                {section.jobs.map((job) => <JobCard key={job.id} job={job} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       <ErrorToast message={toast} type="error" onDismiss={() => setToast('')} />
     </div>

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useCloud } from '../context/CloudContext';
 import { normalizeBaseUrl, testBackend } from '../lib/cloudConfig';
 import { resetDemoData } from '../lib/demoStore';
+import {
+  IconFlask, IconCloud, IconCheck, IconX, IconArrowLeft, IconArrowRight,
+} from './Icons';
 
 const STEPS = ['Choose mode', 'Connection', 'Explore'];
 
@@ -68,7 +71,7 @@ export default function CloudWizard() {
       <div className="wizard-card">
         <button className="wizard-close" onClick={closeWizard} disabled={locked}
                 title={locked ? 'Choose a mode to continue' : 'Close'} aria-label="Close">
-          ✕
+          <IconX width={14} height={14} />
         </button>
 
         <div className="wizard-header">
@@ -98,7 +101,7 @@ export default function CloudWizard() {
           <>
             <div className="wizard-options">
               <button className="wizard-option" onClick={chooseDemo} id="wizard-demo">
-                <span className="wizard-option-icon">🧪</span>
+                <span className="wizard-option-icon"><IconFlask width={20} height={20} /></span>
                 <span className="wizard-option-body">
                   <strong>Explore in demo mode</strong>
                   <small>
@@ -110,7 +113,7 @@ export default function CloudWizard() {
               </button>
 
               <button className="wizard-option" onClick={chooseLive} id="wizard-live">
-                <span className="wizard-option-icon">☁️</span>
+                <span className="wizard-option-icon"><IconCloud width={20} height={20} /></span>
                 <span className="wizard-option-body">
                   <strong>Connect a live backend</strong>
                   <small>
@@ -178,7 +181,8 @@ export default function CloudWizard() {
               <div className={`wizard-status ${result.ok ? 'ok' : 'fail'}`}>
                 {result.ok ? (
                   <>
-                    ✓ Connected — <strong>{result.info.service}</strong>
+                    <IconCheck width={15} height={15} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                    Connected: <strong>{result.info.service}</strong>
                     {' · '}database: <strong>{result.info.db}</strong>
                     {result.info.db === 'in-memory' && (
                       <div className="wizard-status-sub">
@@ -189,22 +193,28 @@ export default function CloudWizard() {
                     )}
                   </>
                 ) : (
-                  <>✕ {result.error}</>
+                  <>
+                    <IconX width={15} height={15} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                    {result.error}
+                  </>
                 )}
               </div>
             )}
 
             <div className="wizard-actions">
-              <button className="btn-view" onClick={backToMode}>← Back</button>
+              <button className="btn-view" onClick={backToMode}>
+                <IconArrowLeft width={15} height={15} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+                Back
+              </button>
               <button className="btn-primary gold wizard-enter" onClick={connect} disabled={!result?.ok}>
-                Enter platform →
+                Enter platform <IconArrowRight width={15} height={15} style={{ verticalAlign: '-2px' }} />
               </button>
             </div>
           </>
         )}
 
         <div className="wizard-footer">
-          You can reopen this setup anytime from the ☁ chip in the navbar.
+          You can reopen this setup anytime from the cloud chip in the navbar.
           {' '}
           <button className="wizard-link" onClick={resetDemoData}>Reset demo data</button>
         </div>
