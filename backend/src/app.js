@@ -1,17 +1,17 @@
 /**
  * app.js — the Express application (no listen()).
- * Shared by local dev (src/index.js) and the Vercel serverless entry (api/index.js).
+ * Shared by local dev (src/index.js) and Vercel (services entrypoint).
  */
-const express = require('express');
-const cors = require('cors');
-const apiRoutes = require('./routes/api');
-const { mode: dbMode } = require('./config/db');
+import express from 'express';
+import cors from 'cors';
+import apiRoutes from './routes/api.js';
+import { mode as dbMode } from './config/db.js';
 
 const app = express();
 
 // ─── Vercel rewrite normalisation ──────────────────────────────────────────────
-// When a vercel.json rewrite maps /api/* onto the function, some runtimes hand
-// the function the destination path instead of the original one. Restore it.
+// When a rewrite maps /api/* onto the function, some runtimes hand the function
+// the destination path instead of the original one. Restore it.
 app.use((req, _res, next) => {
   const original = req.headers['x-vercel-original-url'] || req.headers['x-original-url'];
   if (original) {
@@ -49,4 +49,4 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Internal server error.' });
 });
 
-module.exports = app;
+export default app;

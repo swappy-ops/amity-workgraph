@@ -1,4 +1,4 @@
-const { getDb } = require('../config/db');
+import { getDb } from '../config/db.js';
 
 // POST /api/jobs/:id/apply
 const applyToJob = async (req, res) => {
@@ -105,4 +105,4 @@ const updateApplicationStatus = async (req, res) => {
   }
 };
 
-module.exports = { applyToJob, getMyApplications, updateApplicationStatus };
+export { applyToJob, getMyApplications, updateApplicationStatus };

@@ -1,4 +1,4 @@
-const { getDb } = require('./config/db');
+import { getDb } from './config/db.js';
 
 // ─── Auth Middleware ───────────────────────────────────────────────────────────
 // Reads x-enrollment-no header, finds user in DB, attaches req.user
@@ -28,4 +28,4 @@ const requireAuth = async (req, res, next) => {
   }
 };
 
-module.exports = { requireAuth };
+export { requireAuth };

@@ -1,5 +1,5 @@
-const bcrypt = require('bcryptjs');
-const { getDb } = require('../config/db');
+import bcrypt from 'bcryptjs';
+import { getDb } from '../config/db.js';
 
 const SALT_ROUNDS = 10;
 
@@ -91,4 +91,4 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { login };
+export { login };

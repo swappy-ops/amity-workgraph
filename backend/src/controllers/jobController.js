@@ -1,4 +1,4 @@
-const { getDb } = require('../config/db');
+import { getDb } from '../config/db.js';
 
 // GET /api/jobs  (public — no auth required)
 const getFeed = async (req, res) => {
@@ -144,4 +144,4 @@ const getJobDetail = async (req, res) => {
   }
 };
 
-module.exports = { getFeed, createJob, getJobDetail };
+export { getFeed, createJob, getJobDetail };

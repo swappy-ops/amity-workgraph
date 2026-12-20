@@ -9,10 +9,14 @@
  * Exposes an async wrapper { all, get, run, exec } so the same controllers
  * work in every mode. Schema + seed are applied lazily once per process.
  */
-require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
-const path = require('path');
-const fs = require('fs');
-const { createClient } = require('@libsql/client');
+import dotenv from 'dotenv';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createClient } from '@libsql/client';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 const TURSO_URL = process.env.TURSO_DATABASE_URL || process.env.LIBSQL_URL || '';
 const TURSO_TOKEN = process.env.TURSO_AUTH_TOKEN || process.env.LIBSQL_AUTH_TOKEN || '';
@@ -173,4 +177,4 @@ function getDb() {
   return initPromise;
 }
 
-module.exports = { getDb, mode };
+export { getDb, mode };

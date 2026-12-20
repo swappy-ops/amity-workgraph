@@ -2,7 +2,7 @@
   "name": "amity-workgraph-backend",
   "version": "1.1.0",
   "description": "Amity WorkGraph REST API — serverless-safe (libSQL/Turso or file SQLite)",
-  "type": "commonjs",
+  "type": "module",
   "main": "src/index.js",
   "engines": {
     "node": "22.x"
@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "check": "node -e \"require('./src/app'); console.log('app loads OK')\""
+    "check": "node --input-type=module -e \"await import('./src/app.js'); console.log('app loads OK')\""
   },
   "dependencies": {
     "@libsql/client": "^0.17.0",

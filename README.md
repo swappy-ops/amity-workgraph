@@ -239,7 +239,21 @@ Steps:
    the project environment variables `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
    Without them the API runs an **in-memory** SQLite that reseeds on every cold start —
    fine for demos, not for durable data.
-3. Deploy: `vercel build && vercel deploy --prebuilt --prod` (or just push).
+3. Deploy from the repo root, letting Vercel build remotely (so it installs
+   Linux-native binaries): `vercel deploy --prod`.
+   ⚠️ After the first import, check **Project Settings → General → Root Directory**
+   is empty (repository root). If Vercel saves it as `frontend`, the services config
+   is ignored and you get a static-only deploy with no API.
+
+> Note: this repo intentionally ships **without a root `package-lock.json`**.
+> npm records platform-specific optional binaries (vite/rolldown, libSQL) only for
+> the machine that generated the lock, which breaks Vercel's Linux build. The builder
+> runs `npm install` fresh on Linux; to add a lock back later, generate one in Linux CI.
+
+## Live demo
+
+**https://amity-workgraph.vercel.app** — the wizard appears on first visit; pick
+*Explore in demo mode* to browse instantly, or connect to the bundled serverless API.
 
 ## The Cloud Setup Wizard
 
